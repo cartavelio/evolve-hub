@@ -22,55 +22,7 @@
   xpath-default-namespace="http://docbook.org/ns/docbook"
   exclude-result-prefixes = "w o v wx xs dbk pkg r rel word200x exsl saxon fn tr">
 
+  <!-- Shared functions remain available to independent consumers. -->
   <xsl:include href="http://transpect.io/evolve-hub/xsl/hub-functions.xsl"/>
-  <xsl:include href="http://transpect.io/xslt-util/num/xsl/num.xsl"/>
-  <xsl:include href="lists-by-role-functions.xsl"/>
-  <xsl:include href="lists-by-role-vars.xsl"/>
-  <xsl:include href="lists-by-role.xsl"/>
-  <xsl:include href="postprocess-lists-by-role.xsl"/>
-  <xsl:include href="prepare-lists-by-role.xsl"/>
-  <xsl:include href="restore-roles.xsl"/>
-  <xsl:include href="../../lists-by-indent/xsl/tabs-to-indent.xsl"/>
-
-  <xsl:output
-    name="debug"
-    method="xml"
-    indent="yes"
-    encoding="utf-8"/>
-  
-  <xsl:param name="debug-dir-uri" select="concat(base-uri(),'/debug')"/>
-  <xsl:param name="lists-by-role-style-map" select="'lists-by-role-style-map.xhtml'"/>
-  
-  <xsl:variable name="hub:tabs-to-indent">
-    <xsl:apply-templates select="/" mode="hub:tabs-to-indent"/>
-  </xsl:variable>
-  
-  <xsl:variable name="hub:prepare-lists-by-role">
-    <xsl:apply-templates select="$hub:tabs-to-indent" mode="hub:prepare-lists-by-role"/>
-  </xsl:variable>
-  
-  <xsl:variable name="hub:lists-by-role">
-    <xsl:apply-templates select="$hub:prepare-lists-by-role" mode="hub:lists-by-role"/>
-  </xsl:variable>
-  
-  <xsl:variable name="hub:postprocess-lists-by-role">
-    <xsl:apply-templates select="$hub:lists-by-role" mode="hub:postprocess-lists-by-role"/>
-  </xsl:variable>
-  
-  <xsl:template name="main">
-    <xsl:apply-templates select="$hub:postprocess-lists-by-role" mode="hub:restore-roles"/>
-  </xsl:template>
-  
-  <xsl:template match="node() | @*" mode="hub:lists-by-role hub:list-true-marks hub:prepare-lists-by-role hub:restore-roles hub:postprocess-lists-by-role">
-    <xsl:copy>
-      <xsl:apply-templates select="@* | node()" mode="#current"/>
-    </xsl:copy>
-  </xsl:template>
-    
-  <xsl:template match="node()" mode="hub:list-true-marks" as="xs:string" priority="10">
-    <!-- If someone changed …|[a-z]|… to …|[a-z][.:\)]|… in $hub:orderedlist-mark-regex, we need the double replace
-      because $1 then contains the punctuation. You might need to customize this template if you customized the regex further. -->
-    <xsl:sequence select="replace(replace(normalize-space(.),  $hub:orderedlist-mark-regex, '$1'), '[.:\)\)]', '', 'i')"/>
-  </xsl:template>
-  
+  <xsl:include href="lists-core.xsl"/>
 </xsl:stylesheet>

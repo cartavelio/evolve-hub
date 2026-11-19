@@ -20,10 +20,8 @@
   xpath-default-namespace="http://docbook.org/ns/docbook"
   exclude-result-prefixes = "w o v wx xs dbk pkg r rel word200x exsl saxon fn tr">
 
-  <xsl:import href="handle-indent.xsl"/>
-  <xsl:import href="lists.xsl"/>
-  <xsl:import href="postprocess-lists.xsl"/>
-  <xsl:import href="prepare-lists.xsl"/>
+  <!-- Keep the public standalone module complete; the combined root imports the core. -->
+  <xsl:import href="lists-core.xsl"/>
   <xsl:import href="tabs-to-indent.xsl"/>
 
   <xsl:output

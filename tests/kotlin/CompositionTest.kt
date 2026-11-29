@@ -73,6 +73,7 @@ class CompositionTest {
         input: String = "tabs.xml",
         initialMode: String? = "{http://transpect.io/hub}tabs-to-indent",
         inputPath: Path = fixtures.resolve(input),
+        parameters: List<String> = emptyList(),
     ): Pair<Int, Path> {
         val catalog = results.resolve("$name-catalog.xml")
         Files.writeString(
@@ -106,6 +107,7 @@ class CompositionTest {
                 )
         }
         if (!compileOnly && initialMode != null) command += "-im:$initialMode"
+        command += parameters
         Files.writeString(results.resolve("$name-command.txt"), command.joinToString("\n"))
         val process =
             ProcessBuilder(command)
@@ -211,6 +213,103 @@ class CompositionTest {
             assertFalse(exit == 0, "Raw $kind unexpectedly became an independent application")
             val log = Files.readString(results.resolve("raw-$kind.log"))
             assertTrue(log.contains("XPST0008") || log.contains("XPST0017"), log)
+        }
+    }
+
+    private fun markerRun(
+        name: String,
+        policy: String? = null,
+        extra: List<String> = emptyList(),
+    ): Pair<Int, Path> =
+        run(
+            name,
+            fixtures.resolve(if (policy == null) "caller-list-markers.xsl" else "caller-list-parameter-map.xsl"),
+            input = "list-markers.xml",
+            initialMode = null,
+            parameters = (policy?.let { listOf("policy=$it") } ?: emptyList()) + extra,
+        )
+
+    @Test
+    fun listMarkerDefaultTree() {
+        for (stage in listOf("tabs", "lists")) {
+            val name = "markers-default-$stage"
+            val (exit, output) = markerRun(name, extra = listOf("stage=$stage"))
+            val log = Files.readString(results.resolve("$name.log"))
+            assertEquals(0, exit, log)
+            assertEquals("", log, "The combined list graph must remain diagnostic-free")
+            assertArrayEquals(Files.readAllBytes(fixtures.resolve("expected-markers-default-$stage.xml")), Files.readAllBytes(output))
+        }
+    }
+
+    @Test
+    fun listMarkerExplicitPolicies() {
+        for (policy in listOf("default", "baseline")) {
+            for (stage in listOf("tabs", "lists")) {
+                val name = "markers-explicit-$policy-$stage"
+                val (exit, output) = markerRun(name, Files.readString(fixtures.resolve("mark-regex-$policy.txt")), listOf("stage=$stage"))
+                val log = Files.readString(results.resolve("$name.log"))
+                assertEquals(0, exit, log)
+                assertEquals("", log, "The combined list graph must remain diagnostic-free")
+                assertArrayEquals(Files.readAllBytes(fixtures.resolve("expected-markers-$policy-$stage.xml")), Files.readAllBytes(output))
+            }
+        }
+    }
+
+    @Test
+    fun listMarkerParameterTypingAndPrecedence() {
+        val baseline = Files.readString(fixtures.resolve("mark-regex-baseline.txt"))
+        val (exit, _) = markerRun("markers-wrong-type", baseline, listOf("value-kind=sequence"))
+        assertFalse(exit == 0, "mark-regex must reject a sequence instead of xs:string")
+        assertTrue(Files.readString(results.resolve("markers-wrong-type.log")).contains("XPTY0004"))
+        val caller = results.resolve("markers-import-precedence.xsl")
+        Files.writeString(
+            caller,
+            """
+            <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xsl:import href="${fixtures.resolve("caller-list-markers.xsl").toUri()}"/>
+              <xsl:param name="mark-regex" as="xs:string" select="'NEVER'"/>
+            </xsl:stylesheet>
+            """.trimIndent(),
+        )
+        val (overrideExit, output) = markerRun("markers-import-precedence", baseline, listOf("caller=${caller.toUri()}"))
+        assertEquals(0, overrideExit, Files.readString(results.resolve("markers-import-precedence.log")))
+        assertArrayEquals(Files.readAllBytes(fixtures.resolve("expected-markers-baseline-tabs.xml")), Files.readAllBytes(output))
+    }
+
+    @Test
+    fun listMarkerDiagnostics() {
+        for (policy in listOf("default", "baseline")) {
+            val name = "markers-diagnostics-$policy"
+            val (exit, output) =
+                markerRun(name, Files.readString(fixtures.resolve("mark-regex-$policy.txt")), listOf("caller=caller-list-diagnostics.xsl"))
+            assertEquals(0, exit, Files.readString(results.resolve("$name.log")))
+            assertEquals(
+                "\n          Cannot determine type of ordered list. Markers (separator is ','): Some prose\n",
+                Files.readString(results.resolve("$name.log")),
+            )
+            assertArrayEquals(Files.readAllBytes(fixtures.resolve("expected-list-diagnostics.xml")), Files.readAllBytes(output))
+        }
+    }
+
+    @Test
+    fun listMarkerStandaloneImportPrecedence() {
+        for (kind in listOf("indent", "role")) {
+            val caller = results.resolve("markers-standalone-$kind.xsl")
+            Files.writeString(
+                caller,
+                """
+                <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+                  <xsl:import href="${fixtures.resolve("caller-list-markers.xsl").toUri()}"/>
+                  <xsl:import href="http://transpect.io/evolve-hub/lists-by-$kind/xsl/lists-main.xsl"/>
+                </xsl:stylesheet>
+                """.trimIndent(),
+            )
+            val name = "markers-standalone-$kind"
+            val (exit, output) =
+                markerRun(name, Files.readString(fixtures.resolve("mark-regex-baseline.txt")), listOf("caller=${caller.toUri()}"))
+            assertEquals(0, exit, Files.readString(results.resolve("$name.log")))
+            assertArrayEquals(Files.readAllBytes(fixtures.resolve("expected-markers-baseline-tabs.xml")), Files.readAllBytes(output))
         }
     }
 

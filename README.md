@@ -40,8 +40,10 @@ compatibility expectations, diagnostic requirements and coverage limits.
 The list-marker heuristic accepts an optional unqualified XSLT parameter
 `mark-regex` of type `xs:string`. Its default grammar continues to recognize
 hierarchical numbers such as `1.2` and `1.2.3.`. Importing applications can pass
-a regex explicitly; it matches the entire marker node before a tab. Exceptions,
-float/scope exclusions and CSS list-style processing still apply.
+a regex explicitly; XPath `matches()` evaluates it against the marker node's
+string value before a tab. Anchor custom regexes with `^` and `$` to require a
+whole-node match, as the supplied grammars do. Exceptions, float/scope exclusions
+and CSS list-style processing still apply.
 
 For applications that need the baseline numeric grammar (simple integers,
 without dotted hierarchies), the exact parameter value is available in

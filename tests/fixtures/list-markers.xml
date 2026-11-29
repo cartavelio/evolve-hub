@@ -1,0 +1,28 @@
+<hub xmlns="http://docbook.org/ns/docbook" xmlns:css="http://www.w3.org/1996/css" xmlns:xlink="http://www.w3.org/1999/xlink"><info><css:rules><css:rule name="Indented" layout-type="para" css:margin-left="36pt"/><css:rule name="List" layout-type="para" css:display="list-item" css:list-style-type="decimal"/></css:rules></info>
+<section role="dotted"><para xml:id="dotted">1.2<tab>&#9;</tab><link linkend="target">Body dotted</link></para></section>
+<section role="dotted-trailing"><para xml:id="dotted-trailing">1.2.3.<tab>&#9;</tab><link linkend="target">Body dotted-trailing</link></para></section>
+<section role="bracket-dotted"><para xml:id="bracket-dotted">[1.2]<tab>&#9;</tab><link linkend="target">Body bracket-dotted</link></para></section>
+<section role="round-dotted"><para xml:id="round-dotted">(1.2)<tab>&#9;</tab><link linkend="target">Body round-dotted</link></para></section>
+<section role="bracket-negative"><para xml:id="bracket-negative">[1.1.]<tab>&#9;</tab><link linkend="target">Body bracket-negative</link></para></section>
+<section role="simple"><para xml:id="simple">1.<tab>&#9;</tab><link linkend="target">Body simple</link></para></section>
+<section role="bare"><para xml:id="bare">2<tab>&#9;</tab><link linkend="target">Body bare</link></para></section>
+<section role="bracket"><para xml:id="bracket">[1]<tab>&#9;</tab><link linkend="target">Body bracket</link></para></section>
+<section role="round"><para xml:id="round">(2)<tab>&#9;</tab><link linkend="target">Body round</link></para></section>
+<section role="lower"><para xml:id="lower">a)<tab>&#9;</tab><link linkend="target">Body lower</link></para></section>
+<section role="slash"><para xml:id="slash">B/S<tab>&#9;</tab><link linkend="target">Body slash</link></para></section>
+<section role="mixed"><para xml:id="mixed">LeTID<tab>&#9;</tab><link linkend="target">Body mixed</link></para></section>
+<section role="bullet"><para xml:id="bullet">•<tab>&#9;</tab><link linkend="target">Body bullet</link></para></section>
+<section role="prose"><para xml:id="prose">Some prose<tab>&#9;</tab><link linkend="target">Body prose</link></para></section>
+<section role="exception"><para xml:id="exception">ANMERKUNG<tab>&#9;</tab><link linkend="target">Body exception</link></para></section>
+<section role="styled"><para xml:id="styled" role="Indented">1.2<tab>&#9;</tab>Styled body</para></section>
+<section role="display"><para xml:id="display" css:display="list-item" css:list-style-type="decimal">1.2<tab>&#9;</tab>Display body</para></section>
+<section role="style-list"><para xml:id="style-list" role="List">1.2<tab>&#9;</tab>List style body</para></section>
+<section role="pseudo"><para xml:id="pseudo" css:display="list-item" css:pseudo-marker_content="'•'">Pseudo body</para></section>
+<section role="missing"><para xml:id="missing">1.2 Missing separator</para></section>
+<section role="edges"><para xml:id="edges"><tab>&#9;</tab>1.2<tab>&#9;</tab>Edge body<tab>&#9;</tab></para></section>
+<section role="float"><figure xml:id="float"><title>Caption</title><para xml:id="float-body">1.2<tab>&#9;</tab>Float body</para></figure></section>
+<section role="equation"><para xml:id="equation" role="Equation"><tab>&#9;</tab>E=mc²</para></section>
+<section role="notes"><para xml:id="outer">Outer body<footnote xml:id="note"><para xml:id="note-body">1.2<tab>&#9;</tab>Note body<footnote xml:id="nested-note"><para xml:id="nested-note-body">1.<tab>&#9;</tab>Nested note body</para></footnote></para></footnote></para><para xml:id="endnote" role="endnote">Endnote body<remark role="endnote"><para xml:id="endnote-body">2.<tab>&#9;</tab>Endnote item</para></remark></para></section>
+<section role="note-list"><para xml:id="list-with-note">1.<tab>&#9;</tab>Outer item<footnote xml:id="list-note"><para xml:id="list-note-body">Z.<tab>&#9;</tab>Note marker</para></footnote></para><para xml:id="second-item">2.<tab>&#9;</tab>Second outer item</para></section>
+<section role="variables"><para xml:id="term-a" css:margin-left="20pt">First term<tab>&#9;</tab>First definition</para><para xml:id="term-b" css:margin-left="20pt">Second term<tab>&#9;</tab>Second definition</para></section>
+<para xml:id="target"><link xlink:href="https://example.org/">Target</link></para></hub>

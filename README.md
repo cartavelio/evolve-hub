@@ -36,3 +36,24 @@ keeps all build and proof files outside the source tree.
 
 See the [composition regression oracles](tests/README.md) for fixture contracts,
 compatibility expectations, diagnostic requirements and coverage limits.
+
+The list-marker heuristic accepts an optional unqualified XSLT parameter
+`mark-regex` of type `xs:string`. Its default grammar continues to recognize
+hierarchical numbers such as `1.2` and `1.2.3.`. Importing applications can pass
+a regex explicitly; it matches the entire marker node before a tab. Exceptions,
+float/scope exclusions and CSS list-style processing still apply.
+
+For applications that need the baseline numeric grammar (simple integers,
+without dotted hierarchies), the exact parameter value is available in
+[mark-regex-baseline.txt](tests/fixtures/mark-regex-baseline.txt). Pass its string
+value under the no-namespace QName `mark-regex`, for example in an XProc 3
+`p:xslt` parameter map:
+
+```xpath
+map { QName('', 'mark-regex'): unparsed-text($baseline-regex-uri) }
+```
+
+The file intentionally has no trailing newline, since that would change the
+regex. This is an explicit caller policy; the library default is unchanged.
+Both policies accept `[1]` and `(2)`; the default additionally accepts `[1.2]`
+and `(1.2)`. Neither recognizes `[1.1.]`.

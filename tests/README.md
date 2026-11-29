@@ -64,3 +64,57 @@ Run the focused table regressions with:
 ```sh
 ./mvnw '-Dtest=CompositionTest#tableSpanWithoutRemoval+tinyPointColumn+noNamespaceTableModes+namespacedTableModes' test
 ```
+
+The list-marker parameter matrix uses only authored synthetic Hub input in
+`list-markers.xml`. `caller-list-markers.xsl` imports the combined production
+entry and executes the five list modes in `evolve-hub_lists-by-indent.xpl`
+order, retaining each intermediate tree in memory. Separate `tabs` and `lists`
+outputs capture the complete tabs-to-indent and postprocess-list trees without
+repeating XML IDs in a wrapper document. Byte comparisons preserve every node,
+attribute, marker, separator, authored ID and link; no normalization is used.
+
+The default expectations retain the unchanged default grammar. Baseline
+expectations were produced independently using a higher-precedence variable
+with the literal baseline grammar, then checked against the external parameter
+on the edited module. Before exposing the parameter, the external baseline
+value was ignored and failed that comparison; the default tree was unchanged.
+`mark-regex-default.txt` and `mark-regex-baseline.txt` are literal string values
+without trailing newlines. The baseline value preserves the simple numeric
+branch and the original punctuation character class.
+
+Worked policy differences include `1.2`, `1.2.3.`, `[1.2]` and `(1.2)` becoming
+ordered-list overrides under the default; baseline retains their text and tab
+in ordinary paragraphs. With a style-derived 36pt margin, `1.2` instead becomes
+a variable-list term under baseline. Explicit `css:display="list-item"` and
+style-derived display retain their CSS/list-style behavior under both policies,
+but only the default adds a dotted-marker identifier. `[1.1.]` is a negative
+control for both policies. Simple, bracketed and round numeric marks,
+alphabetic, slash, mixed-case and bullet marks retain their existing behavior.
+Prose, exception words, missing tabs, edge tabs, pseudo-markers, float content,
+equations, nested footnotes and endnotes are included. A numbered list with a
+competing footnote marker retains the outer list's numeration and overrides;
+notes keep their own markers and separators. Both term/body splits and
+marker-to-override moves are explicit in the full expected trees.
+
+`caller-list-parameter-map.xsl` supplies no-namespace QName keys and string
+values via Saxon's actual `transform()` stylesheet parameter map. The tests
+also exercise external `xs:string` sequence-type rejection, a higher-precedence
+parameter declaration, and the original standalone list imports. Existing
+composition, scope and table regressions remain unchanged. The combined graph
+must produce an empty log for ordinary matrix cases, which also rejects duplicate
+module warnings. Deliberate standalone recomposition retains its older warning
+contract.
+
+`caller-list-diagnostics.xsl` checks the source library's exact unknown ordered
+marker message, the `other` result, and variable-list classification/splitting
+in the presence of a footnote identifier under both policies. This library emits
+an ordinary `xsl:message`; application report severity, code and location are
+provided by importing drivers and are outside this owner-side harness. Likewise,
+the QName map check is the Saxon boundary, not an execution of an XProc engine
+or a complete application diagnostic/debug/status qualification.
+
+Run the focused marker regressions with:
+
+```sh
+./mvnw '-Dtest=CompositionTest#listMarker*' test
+```

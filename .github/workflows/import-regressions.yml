@@ -1,0 +1,42 @@
+name: Import regressions
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  saxon-he:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: module
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: cartavelio/docx2tex
+          ref: 797a0ec6bd4c4a2375a41498d528a12aff460a29
+          path: dependencies
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Execute standalone and composed stylesheet regressions
+        run: >-
+          python3 module/tests/check_imports.py
+          --classpath "${{ github.workspace }}/dependencies/calabash/saxon/saxon10he.jar:${{ github.workspace }}/dependencies/calabash/distro/lib/*"
+          --catalog "${{ github.workspace }}/dependencies/xmlcatalog/catalog.xml"
+          --output "${{ runner.temp }}/import-results"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: import-results
+          path: ${{ runner.temp }}/import-results
+          if-no-files-found: ignore

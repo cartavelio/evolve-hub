@@ -25,10 +25,4 @@
   <xsl:import href="postprocess-lists.xsl"/>
   <xsl:import href="prepare-lists.xsl"/>
 
-  <xsl:output
-    name="debug"
-    method="xml"
-    indent="yes"
-    encoding="utf-8"/>
-
 </xsl:stylesheet>

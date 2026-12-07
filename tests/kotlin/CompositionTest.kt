@@ -231,7 +231,11 @@ class CompositionTest {
             )
         assertEquals(0, exit, Files.readString(results.resolve("$name.log")))
         assertEquals("", Files.readString(results.resolve("$name.log")))
-        return DocumentBuilderFactory.newInstance().also { it.isNamespaceAware = true }.newDocumentBuilder().parse(output.toFile())
+        return DocumentBuilderFactory
+            .newInstance()
+            .also { it.isNamespaceAware = true }
+            .newDocumentBuilder()
+            .parse(output.toFile())
     }
 
     private fun elements(document: org.w3c.dom.Document): List<Element> {
@@ -249,22 +253,42 @@ class CompositionTest {
         val phrase = link.getElementsByTagNameNS("http://docbook.org/ns/docbook", "phrase").item(0) as Element?
         assertEquals("file:/synthetic/document.xml?xpath=/document/para[1]/run[2]", phrase?.getAttribute("srcpath"))
         assertEquals("FootnoteReference", phrase?.getAttribute("role"))
-        assertEquals(listOf("Before 1 after.", "Synthetic note."), elements(document).filter { it.localName == "para" }.map { it.textContent })
+        assertEquals(
+            listOf("Before 1 after.", "Synthetic note."),
+            elements(document).filter { it.localName == "para" }.map { it.textContent },
+        )
     }
 
     @Test
     fun cleanHubSourceLocations() {
-        val input = DocumentBuilderFactory.newInstance().also { it.isNamespaceAware = true }.newDocumentBuilder().parse(fixtures.resolve("clean-hub-locations.xml").toFile())
+        val input =
+            DocumentBuilderFactory
+                .newInstance()
+                .also {
+                    it.isNamespaceAware = true
+                }.newDocumentBuilder()
+                .parse(fixtures.resolve("clean-hub-locations.xml").toFile())
         val actual = cleanHubRun("clean-hub-locations", "clean-hub-locations.xml")
+
         // Exact lexical paths, occurrence counts and owning elements must survive, even when nested or repeated.
         fun locations(document: org.w3c.dom.Document) =
-            elements(document).filter { it.hasAttribute("srcpath") }.map { Triple(it.localName, it.getAttribute("role"), it.getAttribute("srcpath")) }
+            elements(
+                document,
+            ).filter { it.hasAttribute("srcpath") }.map { Triple(it.localName, it.getAttribute("role"), it.getAttribute("srcpath")) }
         assertEquals(locations(input), locations(actual))
+
         fun authored(document: org.w3c.dom.Document) =
-            elements(document).filter { it.localName == "para" }.map { it.getAttributeNS("http://www.w3.org/XML/1998/namespace", "id") to it.textContent }
+            elements(document).filter { it.localName == "para" }.map {
+                it.getAttributeNS("http://www.w3.org/XML/1998/namespace", "id") to
+                    it.textContent
+            }
         assertEquals(authored(input), authored(actual))
+
         fun links(document: org.w3c.dom.Document) =
-            elements(document).filter { it.localName == "link" }.map { Triple(it.getAttributeNS("http://www.w3.org/1999/xlink", "href"), it.getAttribute("role"), it.textContent) }
+            elements(document)
+                .filter {
+                    it.localName == "link"
+                }.map { Triple(it.getAttributeNS("http://www.w3.org/1999/xlink", "href"), it.getAttribute("role"), it.textContent) }
         assertEquals(links(input), links(actual))
         val noLocation = elements(actual).single { it.getAttributeNS("http://www.w3.org/XML/1998/namespace", "id") == "no-location" }
         assertEquals(0, noLocation.getElementsByTagNameNS("http://docbook.org/ns/docbook", "phrase").length)

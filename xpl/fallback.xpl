@@ -152,9 +152,18 @@
     <dt>hub:no-floats</dt>    
     <dd></dd>
 
-    <dt>hub:clean-hub</dt>    
+    <dt id="hub-clean-hub">hub:clean-hub</dt>
     <dd>General postprocessing mode. Discard unwanted attributes or elements here.</dd>
-  	<dd>By default phrases are dissolved that have the same formatting as their parents. You can change that behaviour by setting <pre class="variable">hub:dissolve-phrases-with-same-formatting-as-parent</pre> to false().</dd>
+    <dd>By default, eligible phrases with the same formatting as their ancestors are dissolved.
+      With <code>remove-srcpaths=no</code> (the default), phrases carrying <code>@srcpath</code>
+      instead retain their exact source location on the phrase, without moving or combining paths.
+      Their redundant <code>@role</code> and inline CSS attributes are removed to avoid applying
+      formatting such as superscript again. Unstyled phrases whose only attribute is
+      <code>@srcpath</code> are also retained.</dd>
+    <dd>With <code>remove-srcpaths=yes</code>, all <code>@srcpath</code> attributes are removed
+      and eligible redundant or unstyled phrases dissolve. Setting
+      <pre class="variable">hub:dissolve-phrases-with-same-formatting-as-parent</pre> to
+      <code>false()</code> disables the same-formatting cleanup.</dd>
 
     <dt>hub:tabs-to-indent (lists-by-indent)</dt>    
     <dd>Converts tabs and negative indents/left margins to attributes: @indent and @margin-left.</dd>

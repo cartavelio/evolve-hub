@@ -3836,7 +3836,7 @@
     select="'^hub:(identifier|caption-number|caption-text)$'"/>
   <xsl:variable name="hub:dissolve-phrases-with-same-formatting-as-parent" as="xs:boolean" select="true()"/>
   
-  <!-- Dissolve phrases whose formatting is the same as their parents’. When a source
+  <!-- Dissolve phrases whose formatting is already supplied by ancestors. When a source
        location must survive, retain a neutral phrase without the redundant formatting:
        repeating properties such as vertical-align would change the rendered result. -->
   <!-- very dangerous template! semantic information like metadata tagging can be removed -->
@@ -3872,7 +3872,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- Remove phrases that have been created by split-at-tab or that have lost their style -->
+  <!-- Remove unstyled wrappers only when no source location must survive. -->
   <xsl:template match="phrase[not(@role)][every $att in @* satisfies ($att/self::attribute(srcpath))]
                              [not(@srcpath) or hub:boolean-param($remove-srcpaths)]" mode="hub:clean-hub">
     <xsl:apply-templates mode="#current"/>

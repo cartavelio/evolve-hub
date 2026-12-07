@@ -124,13 +124,8 @@ The `cleanHub*` regressions execute `hub:clean-hub` through
 synthetic `clean-hub-witness.xml` reproduces a styled note reference whose
 formatting matches its enclosing link. Its exact run location must remain on
 the phrase, alongside the unchanged reference text, link style role, target and
-note body. The source-owned correction is in the phrase-dissolution templates
-in `xsl/evolve-hub.xsl`: when source paths are retained, a located phrase stays
-in place even if its formatting is redundant or absent. A redundant phrase loses
-its style role and inline CSS so that properties such as superscript are applied
-only by the ancestor, as they were when the phrase dissolved. Locations are neither
-promoted to ancestors nor concatenated, so existing ancestor paths and multiple
-located descendants cannot overwrite one another.
+note body. For cleanup behavior and configuration, see the
+[`hub:clean-hub` mode reference](../xpl/fallback.xpl#hub-clean-hub).
 
 `clean-hub-locations.xml` checks exact lexical paths and their occurrence counts
 and owning elements, including redundant role and inline CSS, different styles, footnote/endnote styles,

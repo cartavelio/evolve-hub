@@ -3836,13 +3836,13 @@
     select="'^hub:(identifier|caption-number|caption-text)$'"/>
   <xsl:variable name="hub:dissolve-phrases-with-same-formatting-as-parent" as="xs:boolean" select="true()"/>
   
-  <!-- Dissolve phrases whose formatting is the same as their parents’. Will lose srcpath attributes though. 
-  Solution: either devise a template with a similarly complex matching pattern for the ancestor element,
-  in order to attach the dissolved phrases’ srcpath to it, or adapt the message rendering so that it uses 
-  ancestor paths if it doesn’t find an immediate matching element. -->
+  <!-- Dissolve phrases whose formatting is the same as their parents’ only when no source
+       location needs to be retained. Keep located phrases in place: ancestors may already
+       carry a different path, and multiple descendants may each have their own location. -->
   <!-- very dangerous template! semantic information like metadata tagging can be removed -->
 
   <xsl:template match="phrase[@role and not(matches(@role, $hub:clean-hub-ignored-generated-phrase-role-regex))]
+                             [not(@srcpath) or hub:boolean-param($remove-srcpaths)]
                              [$hub:dissolve-phrases-with-same-formatting-as-parent]
                              [exists(
                                 key('hub:style-by-role', @role)
@@ -3865,7 +3865,8 @@
   </xsl:template>
 
   <!-- Remove phrases that have been created by split-at-tab or that have lost their style -->
-  <xsl:template match="phrase[not(@role)][every $att in @* satisfies ($att/self::attribute(srcpath))]" mode="hub:clean-hub">
+  <xsl:template match="phrase[not(@role)][every $att in @* satisfies ($att/self::attribute(srcpath))]
+                             [not(@srcpath) or hub:boolean-param($remove-srcpaths)]" mode="hub:clean-hub">
     <xsl:apply-templates mode="#current"/>
   </xsl:template>
 

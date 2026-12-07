@@ -1,0 +1,5 @@
+<hub xmlns="http://docbook.org/ns/docbook" xmlns:css="http://www.w3.org/1996/css" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.1-variant le-tex_Hub-1.2">
+ <info><css:rules><css:rule name="FootnoteReference" layout-type="inline" css:vertical-align="super"/></css:rules></info>
+ <para srcpath="file:/synthetic/document.xml?xpath=/document/para[1]">Before <link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]/run[2]">1</phrase></link> after.</para>
+ <para xml:id="fn1">Synthetic note.</para>
+</hub>

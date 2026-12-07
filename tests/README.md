@@ -118,3 +118,33 @@ Run the focused marker regressions with:
 ```sh
 ./mvnw '-Dtest=CompositionTest#listMarker*' test
 ```
+
+The `cleanHub*` regressions execute `hub:clean-hub` through
+`caller-clean-hub.xsl`, importing the maintained combined entry. The wholly
+synthetic `clean-hub-witness.xml` reproduces a styled note reference whose
+formatting matches its enclosing link. Its exact run location must remain on
+the phrase, alongside the unchanged reference text, style role, target and
+note body. The source-owned correction is in the phrase-dissolution templates
+in `xsl/evolve-hub.xsl`: when source paths are retained, a located phrase stays
+in place even if its formatting is redundant or absent. Locations are neither
+promoted to ancestors nor concatenated, so existing ancestor paths and multiple
+located descendants cannot overwrite one another.
+
+`clean-hub-locations.xml` checks exact lexical paths and their occurrence counts
+and owning elements, including different styles, footnote/endnote styles,
+located links, nested and sibling phrases, repeated ancestor/child locations,
+and URI escape spelling. Authored paragraph text, IDs, link targets and link
+roles are compared with the synthetic input as independent preservation
+invariants. Unlocated redundant phrases still dissolve. With the explicit
+`remove-srcpaths=yes` option, all paths disappear and redundant wrappers still
+dissolve; the differently formatted phrase remains. The unchanged maintained
+base `bf72da3a1e27a3b6dfcfda942f899838e9e961e3` fails the witness and
+location-preservation assertions. These tests establish Hub cleanup behavior;
+they do not execute a complete DOCX-to-HTML application or claim browser pixel
+validation. No existing expectations, warning baselines or suppressions change.
+
+Run the focused cleanup regressions with:
+
+```sh
+./mvnw '-Dtest=CompositionTest#cleanHub*' test
+```

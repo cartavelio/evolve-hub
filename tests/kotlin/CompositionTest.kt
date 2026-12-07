@@ -252,7 +252,8 @@ class CompositionTest {
         assertEquals("1", link.textContent)
         val phrase = link.getElementsByTagNameNS("http://docbook.org/ns/docbook", "phrase").item(0) as Element?
         assertEquals("file:/synthetic/document.xml?xpath=/document/para[1]/run[2]", phrase?.getAttribute("srcpath"))
-        assertEquals("FootnoteReference", phrase?.getAttribute("role"))
+        // The link already applies superscript: the location carrier must not apply it again.
+        assertEquals("", phrase?.getAttribute("role"))
         assertEquals(
             listOf("Before 1 after.", "Synthetic note."),
             elements(document).filter { it.localName == "para" }.map { it.textContent },
@@ -274,8 +275,11 @@ class CompositionTest {
         fun locations(document: org.w3c.dom.Document) =
             elements(
                 document,
-            ).filter { it.hasAttribute("srcpath") }.map { Triple(it.localName, it.getAttribute("role"), it.getAttribute("srcpath")) }
+            ).filter { it.hasAttribute("srcpath") }.map { it.localName to it.getAttribute("srcpath") }
         assertEquals(locations(input), locations(actual))
+        val locatedPhrases = elements(actual).filter { it.localName == "phrase" && it.hasAttribute("srcpath") }
+        assertEquals(listOf("Different"), locatedPhrases.map { it.getAttribute("role") }.filter { it.isNotEmpty() })
+        assertTrue(locatedPhrases.none { it.hasAttributeNS("http://www.w3.org/1996/css", "vertical-align") })
 
         fun authored(document: org.w3c.dom.Document) =
             elements(document).filter { it.localName == "para" }.map {

@@ -4,7 +4,7 @@
     <css:rule name="EndnoteReference" layout-type="inline" css:vertical-align="super"/>
     <css:rule name="Different" layout-type="inline" css:font-weight="bold"/>
   </css:rules></info>
-  <para xml:id="same-style" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]">Before <link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]/run[2]">1</phrase></link> after.</para>
+  <para xml:id="same-style" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]">Before <link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" css:vertical-align="super" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]/run[2]">1</phrase></link> after.</para>
   <para xml:id="different-style"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="Different" srcpath="file:/synthetic/document.xml?xpath=/document/para[2]/run[1]">bold</phrase></link></para>
   <para xml:id="located-link"><link role="EndnoteReference" xlink:href="#en1" srcpath="file:/synthetic/document.xml?xpath=/document/para[3]/link[1]"><phrase role="EndnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[3]/run[1]">2</phrase></link></para>
   <para xml:id="multiple"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[4]/run[1]">1</phrase><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[4]/run[2]">a</phrase></link></para>

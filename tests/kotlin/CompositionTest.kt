@@ -216,6 +216,100 @@ class CompositionTest {
         }
     }
 
+    private fun cleanHubRun(
+        name: String,
+        input: String,
+        remove: Boolean = false,
+    ): org.w3c.dom.Document {
+        val (exit, output) =
+            run(
+                name,
+                fixtures.resolve("caller-clean-hub.xsl"),
+                input = input,
+                initialMode = null,
+                parameters = listOf("debug=no", "remove-srcpaths=${if (remove) "yes" else "no"}"),
+            )
+        assertEquals(0, exit, Files.readString(results.resolve("$name.log")))
+        assertEquals("", Files.readString(results.resolve("$name.log")))
+        return DocumentBuilderFactory
+            .newInstance()
+            .also { it.isNamespaceAware = true }
+            .newDocumentBuilder()
+            .parse(output.toFile())
+    }
+
+    private fun elements(document: org.w3c.dom.Document): List<Element> {
+        val nodes = document.getElementsByTagNameNS("http://docbook.org/ns/docbook", "*")
+        return (0 until nodes.length).map { nodes.item(it) as Element }
+    }
+
+    @Test
+    fun cleanHubWitness() {
+        val document = cleanHubRun("clean-hub-witness", "clean-hub-witness.xml")
+        val link = elements(document).single { it.localName == "link" }
+        assertEquals("#fn1", link.getAttributeNS("http://www.w3.org/1999/xlink", "href"))
+        assertEquals("FootnoteReference", link.getAttribute("role"))
+        assertEquals("1", link.textContent)
+        val phrase = link.getElementsByTagNameNS("http://docbook.org/ns/docbook", "phrase").item(0) as Element?
+        assertEquals("file:/synthetic/document.xml?xpath=/document/para[1]/run[2]", phrase?.getAttribute("srcpath"))
+        // The link already applies superscript: the location carrier must not apply it again.
+        assertEquals("", phrase?.getAttribute("role"))
+        assertEquals(
+            listOf("Before 1 after.", "Synthetic note."),
+            elements(document).filter { it.localName == "para" }.map { it.textContent },
+        )
+    }
+
+    @Test
+    fun cleanHubSourceLocations() {
+        val input =
+            DocumentBuilderFactory
+                .newInstance()
+                .also {
+                    it.isNamespaceAware = true
+                }.newDocumentBuilder()
+                .parse(fixtures.resolve("clean-hub-locations.xml").toFile())
+        val actual = cleanHubRun("clean-hub-locations", "clean-hub-locations.xml")
+
+        // Exact lexical paths, occurrence counts and owning elements must survive, even when nested or repeated.
+        fun locations(document: org.w3c.dom.Document) =
+            elements(
+                document,
+            ).filter { it.hasAttribute("srcpath") }.map { it.localName to it.getAttribute("srcpath") }
+        assertEquals(locations(input), locations(actual))
+        val locatedPhrases = elements(actual).filter { it.localName == "phrase" && it.hasAttribute("srcpath") }
+        assertEquals(listOf("Different"), locatedPhrases.map { it.getAttribute("role") }.filter { it.isNotEmpty() })
+        assertTrue(locatedPhrases.none { it.hasAttributeNS("http://www.w3.org/1996/css", "vertical-align") })
+
+        fun authored(document: org.w3c.dom.Document) =
+            elements(document).filter { it.localName == "para" }.map {
+                it.getAttributeNS("http://www.w3.org/XML/1998/namespace", "id") to
+                    it.textContent
+            }
+        assertEquals(authored(input), authored(actual))
+
+        fun links(document: org.w3c.dom.Document) =
+            elements(document)
+                .filter {
+                    it.localName == "link"
+                }.map { Triple(it.getAttributeNS("http://www.w3.org/1999/xlink", "href"), it.getAttribute("role"), it.textContent) }
+        assertEquals(links(input), links(actual))
+        val noLocation = elements(actual).single { it.getAttributeNS("http://www.w3.org/XML/1998/namespace", "id") == "no-location" }
+        assertEquals(0, noLocation.getElementsByTagNameNS("http://docbook.org/ns/docbook", "phrase").length)
+    }
+
+    @Test
+    fun cleanHubRemoveSourcePaths() {
+        val actual = cleanHubRun("clean-hub-remove-paths", "clean-hub-locations.xml", remove = true)
+        assertTrue(elements(actual).none { it.hasAttribute("srcpath") })
+        // Explicit path removal still dissolves redundant wrappers; different formatting must survive.
+        val phrases = elements(actual).filter { it.localName == "phrase" }
+        assertEquals(1, phrases.size)
+        assertEquals("Different", phrases.single().getAttribute("role"))
+        assertEquals("bold", phrases.single().textContent)
+        assertEquals(8, elements(actual).count { it.localName == "link" })
+    }
+
     private fun markerRun(
         name: String,
         policy: String? = null,

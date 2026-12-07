@@ -1,0 +1,18 @@
+<hub xmlns="http://docbook.org/ns/docbook" xmlns:css="http://www.w3.org/1996/css" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.1-variant le-tex_Hub-1.2">
+  <info><css:rules>
+    <css:rule name="FootnoteReference" layout-type="inline" css:vertical-align="super"/>
+    <css:rule name="EndnoteReference" layout-type="inline" css:vertical-align="super"/>
+    <css:rule name="Different" layout-type="inline" css:font-weight="bold"/>
+  </css:rules></info>
+  <para xml:id="same-style" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]">Before <link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" css:vertical-align="super" srcpath="file:/synthetic/document.xml?xpath=/document/para[1]/run[2]">1</phrase></link> after.</para>
+  <para xml:id="different-style"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="Different" srcpath="file:/synthetic/document.xml?xpath=/document/para[2]/run[1]">bold</phrase></link></para>
+  <para xml:id="located-link"><link role="EndnoteReference" xlink:href="#en1" srcpath="file:/synthetic/document.xml?xpath=/document/para[3]/link[1]"><phrase role="EndnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[3]/run[1]">2</phrase></link></para>
+  <para xml:id="multiple"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[4]/run[1]">1</phrase><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[4]/run[2]">a</phrase></link></para>
+  <para xml:id="nested"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[5]/run[1]"><phrase role="FootnoteReference" srcpath="file:/synthetic/document.xml?xpath=/document/para[5]/run[2]">nested</phrase></phrase></link></para>
+  <para xml:id="same-location"><link role="FootnoteReference" xlink:href="#fn1" srcpath="file:/synthetic/same"><phrase role="FootnoteReference" srcpath="file:/synthetic/same">same</phrase></link></para>
+  <para xml:id="lexical"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference" srcpath="file:/synthetic/a%20b.xml?xpath=/document/para[7]/run[1]&amp;key=%2f">lexical</phrase></link></para>
+  <para xml:id="unstyled"><phrase srcpath="file:/synthetic/document.xml?xpath=/document/para[8]/run[1]">unstyled</phrase></para>
+  <para xml:id="no-location"><link role="FootnoteReference" xlink:href="#fn1"><phrase role="FootnoteReference">plain</phrase></link><phrase> unstyled</phrase></para>
+  <para xml:id="fn1">Synthetic footnote.</para>
+  <para xml:id="en1">Synthetic endnote.</para>
+</hub>

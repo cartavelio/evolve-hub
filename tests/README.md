@@ -48,21 +48,28 @@ preceding 10pt column. They reject both an identity-only transform and the
 older behavior that dropped spanspecs without removal.
 
 The table-mode matrix executes all six colname/namest/nameend modes, both
-ordinary and small-column variants, in DocBook, empty and another qualified
-namespace. These controls follow the existing wildcard table selectors. A
-three-column worked example must become two columns, retain all three authored
+ordinary and small-column variants, with default-namespace DocBook, prefixed
+DocBook and no-namespace input. It selects output by expanded name, so neither
+a particular prefix nor a default namespace declaration is required on output.
+A three-column worked example must become two columns, retain all three
 cell texts, remap the right cell to c2, preserve a two-column span, or collapse
 a single-column span as appropriate. Width is absorbed toward the preceding
 column for colname/nameend and toward the following column for namest; an
-absent authored width stays absent. The empty-namespace matrix also passes
-before the type correction, disconfirming a general table arithmetic or
-processor failure. These cases preserve the current algorithm; they do not
-claim validation of arbitrary mixed-namespace or malformed CALS tables.
+absent authored width stays absent.
+
+`table-namespace-boundary.xml` checks that an unrelated namespaced table is not
+rewritten and that foreign `colspec` and `entry` lookalikes in a DocBook table
+do not contribute to column selection, width or reference remapping. The
+preceding wildcard implementation fails this regression by rewriting the
+unrelated table from three columns to two. The synthetic namespace used in the
+old positive matrix is now a negative control; it was not a supported table
+vocabulary. These fixtures do not validate arbitrary mixed-namespace or
+malformed CALS tables.
 
 Run the focused table regressions with:
 
 ```sh
-./mvnw '-Dtest=CompositionTest#tableSpanWithoutRemoval+tinyPointColumn+noNamespaceTableModes+namespacedTableModes' test
+./mvnw '-Dtest=CompositionTest#tableSpanWithoutRemoval+tinyPointColumn+noNamespaceTableModes+namespacedTableModes+tableNamespaceBoundary' test
 ```
 
 The list-marker parameter matrix uses only authored synthetic Hub input in

@@ -37,6 +37,26 @@ keeps all build and proof files outside the source tree.
 See the [composition regression oracles](tests/README.md) for fixture contracts,
 compatibility expectations, diagnostic requirements and coverage limits.
 
+## CALS namespaces in redundant-column removal
+
+`hub:rm-redundant-cols` and its six ordinary/small-column passes process CALS
+`tgroup`, `colspec`, `entry` and `spanspec` elements in either the
+[DocBook namespace](https://cdn.docbook.org/schema/5.2/rng/docbook.rng)
+(`http://docbook.org/ns/docbook`), as used by the Scripello Hub conversion
+fixtures, or no namespace, as in the
+[OASIS XML Exchange table DTD](https://www.oasis-open.org/specs/tm9901.html).
+DocBook prefixes and default namespace declarations are equivalent. Column
+lookups use the table group's vocabulary and never rename unqualified input.
+Other namespace URIs are not treated as CALS by these modes; earlier wildcard
+matching also accepted arbitrary, synthetic namespaces.
+
+The XSLT 2.0 module declares its own XPath default namespace for DocBook and
+checks `element(colspec)?` separately for DocBook and unqualified lookups,
+since XPath 2.0 cannot express a union of those two element name tests in a
+single sequence type.
+
+## List-marker grammar
+
 The list-marker heuristic accepts an optional unqualified XSLT parameter
 `mark-regex` of type `xs:string`. Its default grammar continues to recognize
 hierarchical numbers such as `1.2` and `1.2.3.`. Importing applications can pass

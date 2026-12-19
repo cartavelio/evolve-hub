@@ -453,26 +453,32 @@ class CompositionTest {
         assertEquals("c2", (entries.item(1) as Element).getAttribute("colname"))
     }
 
-    private fun tableModes(namespaces: List<String>) {
-        for ((namespaceIndex, namespace) in namespaces.withIndex()) {
+    private fun tableModes(
+        namespace: String,
+        spellings: Map<String, String>,
+    ) {
+        for ((spelling, prefix) in spellings) {
             for (small in listOf(false, true)) {
                 for (edge in listOf("colname", "namest", "nameend")) {
                     val mode = "rm-redundant-${if (small) "small-" else ""}cols-$edge"
-                    val name = "table-modes-$namespaceIndex-$mode-${if (namespace.isEmpty()) "empty" else "qualified"}"
+                    val name = "table-modes-$spelling-$mode"
                     val start = if (edge == "namest") "c2" else "c1"
                     val end = if (edge == "nameend") "c2" else "c3"
                     val input = results.resolve("$name-input.xml")
                     Files.writeString(
                         input,
                         """
-                        <hub xmlns="$namespace"><informaltable><tgroup cols="3">
-                          <colspec colnum="1" colname="c1" colwidth="10pt"/>
-                          <colspec colnum="2" colname="c2" colwidth="0.5pt"/>
-                          <colspec colnum="3" colname="c3"/>
-                          <spanspec spanname="wide" namest="$start" nameend="$end"/>
-                          <tbody><row><entry colname="c1">Left</entry><entry colname="c3">Right</entry></row>
-                          <row><entry namest="$start" nameend="$end">Span</entry></row></tbody>
-                        </tgroup></informaltable></hub>
+                        <${prefix}hub ${if (prefix.isEmpty()) "xmlns" else "xmlns:${prefix.dropLast(1)}"}="$namespace">
+                          <${prefix}informaltable><${prefix}tgroup cols="3">
+                            <${prefix}colspec colnum="1" colname="c1" colwidth="10pt"/>
+                            <${prefix}colspec colnum="2" colname="c2" colwidth="0.5pt"/>
+                            <${prefix}colspec colnum="3" colname="c3"/>
+                            <${prefix}spanspec spanname="wide" namest="$start" nameend="$end"/>
+                            <${prefix}tbody><${prefix}row><${prefix}entry colname="c1">Left</${prefix}entry>
+                            <${prefix}entry colname="c3">Right</${prefix}entry></${prefix}row>
+                            <${prefix}row><${prefix}entry namest="$start" nameend="$end">Span</${prefix}entry></${prefix}row></${prefix}tbody>
+                          </${prefix}tgroup></${prefix}informaltable>
+                        </${prefix}hub>
                         """.trimIndent(),
                     )
                     val caller = results.resolve("$name-caller.xsl")
@@ -512,11 +518,38 @@ class CompositionTest {
 
     @Test
     fun noNamespaceTableModes() {
-        tableModes(listOf(""))
+        tableModes("", mapOf("unqualified" to ""))
     }
 
     @Test
     fun namespacedTableModes() {
-        tableModes(listOf("http://docbook.org/ns/docbook", "urn:test:table"))
+        tableModes("http://docbook.org/ns/docbook", mapOf("default-docbook" to "", "prefixed-docbook" to "d:"))
+    }
+
+    @Test
+    fun tableNamespaceBoundary() {
+        val document = tableResult("table-namespace-boundary", "table-namespace-boundary.xml")
+        val foreign = "urn:test:table"
+        val docbook = "http://docbook.org/ns/docbook"
+        val foreignGroup = document.getElementsByTagNameNS(foreign, "tgroup").item(0) as Element
+        assertEquals("3", foreignGroup.getAttribute("cols"), "An unrelated tgroup must not be rewritten")
+        val foreignColumns = foreignGroup.getElementsByTagNameNS(foreign, "colspec")
+        assertEquals(3, foreignColumns.length)
+        assertEquals("0.5pt", (foreignColumns.item(1) as Element).getAttribute("colwidth"))
+        val foreignEntries = foreignGroup.getElementsByTagNameNS(foreign, "entry")
+        assertEquals("c3", (foreignEntries.item(1) as Element).getAttribute("colname"))
+
+        val docbookGroup = document.getElementsByTagNameNS(docbook, "tgroup").item(0) as Element
+        assertEquals("2", docbookGroup.getAttribute("cols"), "Foreign lookalikes must not participate in CALS lookups")
+        val docbookColumns = docbookGroup.getElementsByTagNameNS(docbook, "colspec")
+        assertEquals(2, docbookColumns.length)
+        assertEquals("10.5pt", (docbookColumns.item(0) as Element).getAttribute("colwidth"))
+        val docbookEntries = docbookGroup.getElementsByTagNameNS(docbook, "entry")
+        assertEquals("c2", (docbookEntries.item(1) as Element).getAttribute("colname"))
+        val decoyColumn = docbookGroup.getElementsByTagNameNS(foreign, "colspec").item(0) as Element
+        assertEquals("c1", decoyColumn.getAttribute("colname"))
+        val decoyEntry = docbookGroup.getElementsByTagNameNS(foreign, "entry").item(0) as Element
+        assertEquals("c2", decoyEntry.getAttribute("colname"))
+        assertEquals("Foreign content", decoyEntry.textContent)
     }
 }

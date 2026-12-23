@@ -1,0 +1,16 @@
+<table xmlns="http://docbook.org/ns/docbook" xml:id="stock">
+  <title>Warehouse inventory</title>
+  <tgroup cols="3" align="left">
+    <colspec colnum="1" colname="gutter" colwidth="10.5pt" align="right"/>
+    <colspec colnum="2" colname="quantity"/>
+    <colspec colnum="3" colname="gap1" colwidth="8.75pi"/>
+    <spanspec spanname="banner" namest="gutter" nameend="gap1" align="center"/>
+    <thead>
+      <row><entry namest="gutter" nameend="gap1" spanname="banner">Stock on hand</entry></row>
+      <row><entry colname="gutter">Qty</entry><entry colname="quantity">Item</entry><entry colname="gap1">Unit price</entry></row>
+    </thead>
+    <tbody>
+      <row><entry colname="gutter">12</entry><entry colname="quantity">Seal, <emphasis>exterior</emphasis> grade</entry><entry colname="gap1">€4</entry></row>
+    </tbody>
+  </tgroup>
+</table>

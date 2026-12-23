@@ -72,6 +72,10 @@ Run the focused table regressions with:
 ./mvnw '-Dtest=CompositionTest#tableSpanWithoutRemoval+tinyPointColumn+noNamespaceTableModes+namespacedTableModes+tableNamespaceBoundary' test
 ```
 
+The [CALS regression matrix](fixtures/cals/README.md) adds full-tree oracles,
+complete-mode tracing and idempotence, a pre-refactor differential test, and
+persistent duplicate-name rejection.
+
 The list-marker parameter matrix uses only authored synthetic Hub input in
 `list-markers.xml`. `caller-list-markers.xsl` imports the combined production
 entry and executes the five list modes in `evolve-hub_lists-by-indent.xpl`

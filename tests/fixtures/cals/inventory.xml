@@ -1,0 +1,21 @@
+<d:table xmlns:d="http://docbook.org/ns/docbook" xml:id="stock">
+  <d:title>Warehouse inventory</d:title>
+  <d:tgroup cols="8" align="left">
+    <d:colspec colnum="1" colname="gutter" colwidth="2pt"/>
+    <d:colspec colnum="2" colname="quantity" colwidth="10pt" align="right"/>
+    <d:colspec colnum="3" colname="gap1" colwidth="0.5pt"/>
+    <d:colspec colnum="4" colname="gap2"/>
+    <d:colspec colnum="5" colname="item"/>
+    <d:colspec colnum="6" colname="gap3" colwidth="0.25pi"/>
+    <d:colspec colnum="7" colname="price" colwidth="8pi"/>
+    <d:colspec colnum="8" colname="margin" colwidth="0.75pi"/>
+    <d:spanspec spanname="banner" namest="quantity" nameend="price" align="center"/>
+    <d:thead>
+      <d:row><d:entry namest="quantity" nameend="price" spanname="banner">Stock on hand</d:entry></d:row>
+      <d:row><d:entry colname="quantity">Qty</d:entry><d:entry colname="item">Item</d:entry><d:entry colname="price">Unit price</d:entry></d:row>
+    </d:thead>
+    <d:tbody>
+      <d:row><d:entry colname="quantity">12</d:entry><d:entry colname="item">Seal, <d:emphasis>exterior</d:emphasis> grade</d:entry><d:entry colname="price">€4</d:entry></d:row>
+    </d:tbody>
+  </d:tgroup>
+</d:table>

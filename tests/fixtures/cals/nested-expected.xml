@@ -1,0 +1,21 @@
+<table xmlns="http://docbook.org/ns/docbook">
+  <title>Shipment and itemized charges</title>
+  <tgroup cols="2" xml:id="shipment">
+    <colspec colnum="1" colname="amount" colwidth="12pt"/>
+    <colspec colnum="2" colname="outer-gap" colwidth="18pt"/>
+    <tbody>
+      <row><entry colname="amount">€18</entry><entry colname="outer-gap"><informaltable>
+        <tgroup cols="2" xml:id="charges">
+          <colspec colnum="1" colname="label" colwidth="4.5pt"/>
+          <colspec colnum="2" colname="amount" colwidth="5pt"/>
+          <tbody><row><entry colname="label">Handling</entry><entry colname="amount">€3</entry></row></tbody>
+        </tgroup>
+      </informaltable></entry></row>
+    </tbody>
+  </tgroup>
+  <tgroup cols="2" xml:id="shipment-summary">
+    <colspec colnum="1" colname="outer-gap" colwidth="8pt"/>
+    <colspec colnum="2" colname="amount" colwidth="6pt"/>
+    <tbody><row><entry colname="outer-gap">Grand total</entry><entry colname="amount">€21</entry></row></tbody>
+  </tgroup>
+</table>

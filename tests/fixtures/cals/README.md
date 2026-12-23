@@ -20,7 +20,7 @@ All modes below have the `hub:` prefix. `full` is `rm-redundant-cols`.
 
 | Scenario | Mode(s) | What the asserted tree or trace must show |
 | --- | --- | --- |
-| `inventory` (prefixed DocBook) | `rm-redundant-cols-colname` | Five removals in one pass: leading and trailing gutters, adjacent interior gaps, and a separate interior gap. `8 → 3`; a missing removed width adds nothing and a missing receiving width stays absent. `10.5pt` and `8.75pi` are absorbed to the preceding columns. The named banner crosses the gaps; text, inline emphasis, and row order survive. The expected tree uses a default namespace, rather than the input prefix. |
+| `inventory` (prefixed DocBook) | `rm-redundant-cols-colname` | Five removals in one pass: leading and trailing gutters, adjacent interior gaps, and a separate interior gap. `8 → 3`; a missing removed width adds nothing and a missing receiving width stays absent. The quantity and price columns absorb `0.5pt` and `0.75pi`, reaching `10.5pt` and `8.75pi` respectively. The named banner crosses the gaps; text, inline emphasis, and row order survive. The expected tree uses a default namespace, rather than the input prefix. |
 | `widths` (unqualified CALS) | `rm-redundant-small-cols-colname` | Removes `0.75pt`, `0.5pi` and `0.25mm`, but not `1pt`, `1.25pi`, `0.5cm` or missing widths. The preceding columns become `10.75pt` and `2pi`. Mixed units here intentionally describe the existing numeric addition with the receiver's suffix, **not** physical unit conversion. |
 | `edge-widths` (default DocBook) | `rm-redundant-small-cols-nameend`, `rm-redundant-small-cols-namest` | The same two removed columns receive start and end references. Entries collapse to single `colname` cells, the collapsed `morning` spanspec disappears, `all-day` is remapped, and `station-label` is untouched. Left absorption yields `10.5pi` and `1.75pi`; right absorption yields `1.5pi` and leaves the other receiver's missing width absent. |
 | `nested` (default DocBook) | `rm-redundant-cols-colname` | Outer `outer-gap` and inner `amount` are removed independently, while outer `amount` survives. The active inner pass uses its own removal set rather than the inherited tunnel value. A second outer tgroup reuses both names without being touched. |
@@ -68,8 +68,10 @@ reproduce them using `hub:rm-redundant-cols-colname`:
   The outer grid incorrectly stays at `cols="3"`: usage detection sees
   descendants of a different same-namespace tgroup.
 - In a fresh copy of `nested.xml`, replace its inner `fee` cell with
-  `<entry colname="amount">EUR</entry><entry>€3</entry>`. The inner grid no
-  longer needs removal, but the outer grid still does. The inherited removal
+  `<entry colname="amount">EUR</entry><entry>€3</entry>`. Append
+  `<row><entry colname="fee">Total</entry></row>` to the inner `tbody` so
+  all three inner columns have explicit references. Only the outer grid
+  shrinks. The inherited removal
   tunnel causes the inner implicit cell to acquire `namest="" nameend=""`
   instead of retaining its implicit placement.
 - In `inventory.xml`, remove the explicit endpoints from the banner entry,

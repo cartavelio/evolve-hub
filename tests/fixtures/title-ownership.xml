@@ -1,0 +1,31 @@
+<book xmlns="http://docbook.org/ns/docbook">
+  <preface>
+    <title xml:id="literal-preface"><phrase>III</phrase></title>
+  </preface>
+  <chapter>
+    <title xml:id="literal-chapter">2</title>
+    <section>
+      <title xml:id="literal-section">A.</title>
+    </section>
+    <section>
+      <title>Notes<footnote><para xml:id="note-control"><phrase>5.</phrase><tab/>Note text</para></footnote></title>
+    </section>
+    <section>
+      <title xml:id="linked-heading"><link xml:id="heading-link" linkend="literal-section">3.1</link><tab/>Overview</title>
+    </section>
+    <section>
+      <title xml:id="leading-tab"><tab/>Overview</title>
+    </section>
+    <section>
+      <title xml:id="authored-heading"><link linkend="literal-section"><phrase role="hub:identifier">3.2</phrase></link><tab/>Details</title>
+    </section>
+    <para xml:id="list-control" margin-left="400">4.<tab/>List item</para>
+    <para><footnote><para><figure><title xml:id="literal-figure">A. study</title></figure></para></footnote></para>
+    <figure><title xml:id="caption-control">Figure 12: Map</title></figure>
+    <table><title xml:id="linked-caption"><link xml:id="caption-link" linkend="literal-section">Schedule</link><tab/>Details</title></table>
+  </chapter>
+  <appendix><title xml:id="appendix-control">6</title></appendix>
+  <bibliography>
+    <title xml:id="literal-bibliography">1</title>
+  </bibliography>
+</book>

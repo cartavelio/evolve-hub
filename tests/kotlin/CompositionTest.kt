@@ -517,6 +517,68 @@ class CompositionTest {
     }
 
     @Test
+    fun titleIdentifierOwnership() {
+        val name = "title-ownership"
+        val (exit, output) =
+            run(
+                name,
+                source.resolve("xsl/evolve-hub.xsl"),
+                input = "$name.xml",
+                initialMode = "{http://transpect.io/hub}identifiers",
+                parameters = listOf("create-caption-numtext-separator=yes"),
+            )
+        assertEquals(0, exit, Files.readString(results.resolve("$name.log")))
+        val factory = DocumentBuilderFactory.newInstance().also { it.isNamespaceAware = true }
+        val document = factory.newDocumentBuilder().parse(output.toFile())
+        val docbook = "http://docbook.org/ns/docbook"
+        val xml = "http://www.w3.org/XML/1998/namespace"
+        val elements = document.getElementsByTagNameNS(docbook, "*")
+
+        fun element(id: String): Element =
+            (0 until elements.length)
+                .map { elements.item(it) as Element }
+                .single { it.getAttributeNS(xml, "id") == id }
+
+        fun phrases(
+            id: String,
+            role: String = "hub:identifier",
+        ): List<String> {
+            val nodes = element(id).getElementsByTagNameNS(docbook, "phrase")
+            return (0 until nodes.length)
+                .map { nodes.item(it) as Element }
+                .filter { it.getAttribute("role") == role }
+                .map { it.textContent }
+        }
+
+        for ((id, text) in mapOf(
+            "literal-chapter" to "2",
+            "literal-preface" to "III",
+            "literal-section" to "A.",
+            "literal-bibliography" to "1",
+            "literal-figure" to "A. study",
+            "leading-tab" to "Overview",
+        )) {
+            assertEquals(emptyList<String>(), phrases(id), id)
+            assertEquals(text, element(id).textContent, id)
+        }
+        assertEquals(1, element("leading-tab").getElementsByTagNameNS(docbook, "tab").length)
+        assertEquals(listOf("3.1"), phrases("linked-heading"))
+        assertEquals(listOf("3.2"), phrases("authored-heading"))
+        assertEquals(listOf("Schedule"), phrases("linked-caption"))
+        for ((id, text) in mapOf("heading-link" to "3.1", "caption-link" to "Schedule")) {
+            assertEquals("link", element(id).localName)
+            assertEquals("literal-section", element(id).getAttribute("linkend"))
+            assertEquals(text, element(id).textContent)
+        }
+        assertEquals(listOf("4."), phrases("list-control"))
+        assertEquals(listOf("5."), phrases("note-control"))
+        assertEquals(listOf("6"), phrases("appendix-control"))
+        assertEquals(listOf("12"), phrases("caption-control"))
+        assertEquals(listOf(":"), phrases("caption-control", "hub:caption-numtext-separator"))
+        assertEquals("Figure 12: Map", element("caption-control").textContent)
+    }
+
+    @Test
     fun noNamespaceTableModes() {
         tableModes("", mapOf("unqualified" to ""))
     }

@@ -152,3 +152,14 @@ Run the focused cleanup regressions with:
 ```sh
 ./mvnw '-Dtest=CompositionTest#cleanHub*' test
 ```
+
+`title-ownership.xml` exercises the combined stylesheet's `hub:identifiers`
+mode. A bare chapter or preface title is heading text, just as a bare section
+or bibliography title is, and a figure title inside a note is still a caption.
+A tab-delimited heading prefix and an authored identifier remain identifiable
+without changing the original link text, target or ID. A leading tab with no
+prefix does not create an empty identifier. Numbered paragraphs, an embedded
+note, a title without a dedicated handler, and an ordinary numbered figure
+are positive controls. The original fork marks literal chapter and preface
+titles and the figure inside the note as list identifiers; only the chapter
+case is corrected by applying the upstream chapter exclusion on its own.

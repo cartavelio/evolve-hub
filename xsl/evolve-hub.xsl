@@ -2807,8 +2807,21 @@
     </xsl:copy>
   </xsl:template>
 
-  <!-- there was a conflict with what is now in line 2239; arbitrarily decreasing this template’s priority --> 
+  <!-- Dedicated title templates own their text, not the contents of embedded notes or floats. -->
+  <xsl:function name="hub:is-dedicated-title-content" as="xs:boolean">
+    <xsl:param name="node" as="node()"/>
+    <xsl:variable name="title" select="($node/ancestor::title | $node/ancestor::caption)[last()]"/>
+    <xsl:sequence select="exists($title[
+      self::title[parent::section or parent::chapter or parent::bibliography or parent::preface
+                  or parent::figure or parent::table
+                  or parent::formalpara[@role eq 'Programcode'][$hub:caption-tagging-for-listings]]
+      or self::caption[parent::mediaobject]
+    ][hub:same-scope($node, .)])"/>
+  </xsl:function>
+
+  <!-- there was a conflict with what is now in line 2239; arbitrarily decreasing this template’s priority -->
   <xsl:template match="text()
+                       [not(hub:is-dedicated-title-content(.))]
                        [not(ancestor::*[matches(@role, $hub:no-identifier-needed)])]
 		                   [not(ancestor::phrase[hub:same-scope(current(), .)][@role eq 'hub:identifier'])]
 		                   [not(ancestor::*:math)]
@@ -2844,6 +2857,7 @@
   <!-- Example: <para><phrase>1.</phrase><tab/><phrase>Text</phrase></para>
        This is the result of hub:split-at-tab -->
   <xsl:template match="phrase[not(@role eq 'hub:identifier')]
+                             [not(hub:is-dedicated-title-content(.))]
                              [not(ancestor::phrase[@role eq 'hub:identifier'][hub:same-scope(current(), .)])]
                              [not(ancestor::*[matches(@role, $hub:no-identifier-needed)])]
                              [
@@ -2896,7 +2910,7 @@
     </xsl:choose>
   </xsl:template>
   
-  <xsl:template match="link[every $n in node() 
+  <xsl:template match="link[not(hub:is-dedicated-title-content(.))][every $n in node()
                             satisfies ($n
                                         [self::phrase[not(@role eq 'hub:identifier')]]
                                         [not(ancestor::phrase[@role eq 'hub:identifier'][hub:same-scope(current(), .)])]
@@ -2991,7 +3005,8 @@
     <xsl:param name="text" as="text()"/>
     <xsl:sequence 
       select="boolean(
-                $text[not(ancestor::phrase[@role eq 'hub:identifier'][hub:same-scope($text, .)])]
+                $text[not(hub:is-dedicated-title-content(.))]
+                     [not(ancestor::phrase[@role eq 'hub:identifier'][hub:same-scope($text, .)])]
                      [empty(ancestor::*[self::title|self::para][phrase[@role eq 'hub:identifier']])]
                      [not(ancestor::*[matches(@role, $hub:no-identifier-needed)])]
                      [not(ancestor::*:math)]
@@ -3006,12 +3021,12 @@
                          ]
                          or
                          ancestor::tocentry
-                         or (:section titles are handled via a named template:)
-                         ancestor::title[not(parent::section | parent::bibliography | parent::figure | parent::table (: https://redmine.le-tex.de/issues/7869 :))]
+                         or
+                         ancestor::title[1][hub:same-scope($text, .)]
                          or
                          ancestor::footnote
                        )
-                       and . is (ancestor::*[self::para or self::tocentry or self::footnote or self::title[not(parent::section)]][1]//text()[not(ancestor::indexterm)])[1]
+                       and . is (ancestor::*[self::para or self::tocentry or self::footnote or self::title][1]//text()[not(ancestor::indexterm)])[1]
                      ]
               )"/>
   </xsl:function>
@@ -3035,26 +3050,25 @@
   </xsl:function>
   
   <xsl:template name="hub:section-title-identifier" as="element(title)">
+    <xsl:variable name="tab" select="tab[1]"/>
+    <xsl:variable name="prefix" select="$tab/preceding-sibling::node()"/>
     <xsl:copy>
       <xsl:apply-templates select="@*" mode="#current"/>
       <xsl:choose>
-        <xsl:when test="phrase[@role eq 'hub:identifier']">
+        <xsl:when test=".//phrase[@role eq 'hub:identifier'][hub:same-scope(., current())]">
           <xsl:apply-templates mode="#current"/>
         </xsl:when>
-        <xsl:when test="not(tab) and matches(normalize-space(.), $hub:orderedlist-mark-regex)">
-         <xsl:apply-templates mode="#current">
-            <xsl:with-param name="hub:already-identified" select="false()" tunnel="yes" as="xs:boolean"/>
-          </xsl:apply-templates>
-        </xsl:when>
-        <xsl:when test="tab[following-sibling::node()[self::text() or self::phrase]] and not(phrase[@role eq 'hub:caption-number']) and not(tr:exception-from-identifier-detection(.))">
-          <xsl:variable name="_tb" select="tab[1]" as="element(tab)"/>
+        <xsl:when test="$tab/following-sibling::node()[self::text() or self::phrase]
+                        and $prefix/descendant-or-self::text()[hub:same-scope(., current())][matches(., '[^\s\p{Zs}]')]
+                        and not(phrase[@role eq 'hub:caption-number'])
+                        and not(tr:exception-from-identifier-detection(.))">
           <phrase role="hub:identifier">
             <xsl:sequence select="hub:set-origin($set-debugging-info-origin, 'section-title-identifier')"/>
-            <xsl:apply-templates select="node()[ . &lt;&lt; $_tb]" mode="#current">
+            <xsl:apply-templates select="$prefix" mode="#current">
               <xsl:with-param name="hub:already-identified" select="true()" tunnel="yes" as="xs:boolean"/>
             </xsl:apply-templates>
           </phrase>
-          <xsl:apply-templates select="$_tb | node()[ . &gt;&gt; $_tb]" mode="#current"/>
+          <xsl:apply-templates select="$tab | $tab/following-sibling::node()" mode="#current"/>
         </xsl:when>
         <xsl:otherwise>
           <xsl:apply-templates mode="#current">

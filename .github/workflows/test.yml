@@ -10,12 +10,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # The CALS differential test reads the pinned pre-refactor stylesheet.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Verify composition and compare CALS with pre-refactor behavior
+        run: |
+          git show 60f22a9dcaf6458593fa7391912b9b2ce0a67da7:rm-redundant-cols/xsl/rm-redundant-cols.xsl > "$RUNNER_TEMP/cals-pre6.xsl"
+          ./mvnw --batch-mode --no-transfer-progress "-Dcals.pre6=$RUNNER_TEMP/cals-pre6.xsl" verify
       - uses: actions/upload-artifact@v4
         if: always()
         with:

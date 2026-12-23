@@ -1,0 +1,24 @@
+<table xmlns="http://docbook.org/ns/docbook" xml:id="ledger">
+  <title>Quarter-end reconciliation</title>
+  <tgroup cols="8" xml:id="ledger-grid">
+    <colspec colnum="1" colname="indent" colwidth="2mm"/>
+    <colspec colnum="2" colname="account" colwidth="10mm"/>
+    <colspec colnum="3" colname="gutter" colwidth="0.25mm"/>
+    <colspec colnum="4" colname="debit" colwidth="6mm"/>
+    <colspec colnum="5" colname="rule" colwidth="0.5mm"/>
+    <colspec colnum="6" colname="credit" colwidth="8mm"/>
+    <colspec colnum="7" colname="note-pad" colwidth="2mm"/>
+    <colspec colnum="8" colname="balance" colwidth="12mm"/>
+    <spanspec spanname="total" namest="account" nameend="balance" align="right"/>
+    <thead>
+      <row><entry namest="indent" nameend="account">Account</entry><entry namest="debit" nameend="rule">Debit</entry><entry namest="credit" nameend="note-pad">Credit</entry><entry colname="balance">Balance</entry></row>
+    </thead>
+    <tfoot>
+      <row><entry namest="account" nameend="balance" spanname="total">Net 23.00</entry></row>
+    </tfoot>
+    <tbody>
+      <row><entry colname="account">Supplies</entry><entry colname="debit">12.00</entry><entry namest="rule" nameend="credit">4.00</entry><entry colname="balance">8.00</entry></row>
+      <row><entry colname="account">Repairs</entry><entry colname="debit">20.00</entry><entry colname="credit">5.00</entry><entry colname="balance">15.00</entry></row>
+    </tbody>
+  </tgroup>
+</table>

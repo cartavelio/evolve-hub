@@ -1,0 +1,20 @@
+<examples xmlns:d="http://docbook.org/ns/docbook" xmlns:x="urn:example:schedule">
+  <x:tgroup cols="3" x:status="exported">
+    <x:colspec colnum="1" colname="stop" colwidth="7pt"/>
+    <x:colspec colnum="2" colname="gap" colwidth="0.5pt"/>
+    <x:colspec colnum="3" colname="time" colwidth="12pt"/>
+    <x:spanspec spanname="all" namest="stop" nameend="time"/>
+    <x:tbody><x:row><x:entry colname="stop">North</x:entry><x:entry colname="time">08:00</x:entry></x:row></x:tbody>
+  </x:tgroup>
+  <d:informaltable>
+    <d:tgroup cols="2">
+      <d:colspec colnum="1" colname="stop" colwidth="7.5pt"/>
+      <d:colspec colnum="2" colname="gap" colwidth="12pt"/>
+      <x:colspec colnum="3" colname="time" colwidth="100pt"/>
+      <x:spanspec spanname="annotation" namest="gap" nameend="time" x:status="draft"/>
+      <d:tbody>
+        <d:row><d:entry colname="stop">South</d:entry><x:entry colname="gap">Note: non-stop</x:entry><d:entry colname="gap">09:00</d:entry></d:row>
+      </d:tbody>
+    </d:tgroup>
+  </d:informaltable>
+</examples>

@@ -15,11 +15,14 @@ Maven dependencies and a checksum-verified public `transpect/xslt-util` archive.
 Subsequent runs reuse the verified archive. No private documents or fonts are
 needed.
 
-Run the same non-writing checks as GitHub Actions:
+The following command runs the local regression suite and checks Kotlin formatting.
 
 ```sh
 ./mvnw --batch-mode --no-transfer-progress verify
 ```
+
+GitHub Actions also runs the [CALS differential comparison](tests/fixtures/cals/README.md#differential-comparison).
+Follow the linked instructions to include it locally.
 
 For focused execution and Kotlin formatting:
 
@@ -30,8 +33,10 @@ For focused execution and Kotlin formatting:
 
 Commands, diagnostics and XML outputs are retained under
 `target/composition-results/`; CI uploads these alongside JUnit reports.
-`-Dcomposition.source=/absolute/source/tree` executes the same callers against
-another unmodified source snapshot. `-Dcomposition.buildDirectory=/absolute/output`
+`-Dcomposition.source=/absolute/source/tree` points `CompositionTest` at another
+source snapshot. For `CalsRegressionTest`, use the
+[standalone module override](tests/fixtures/cals/README.md#mutation-checks).
+`-Dcomposition.buildDirectory=/absolute/output`
 keeps all build and proof files outside the source tree.
 
 See the [composition regression oracles](tests/README.md) for fixture contracts,

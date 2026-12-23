@@ -1,0 +1,15 @@
+<?review approved?>
+<informaltable xmlns="http://docbook.org/ns/docbook" xml:id="bus-times">
+  <tgroup cols="2" align="center">
+    <!-- This note belongs to the table grid. -->
+    <colspec colnum="1" colname="stop" colwidth="24mm"/>
+    <colspec colnum="2" colname="time" colwidth="0.5pt"/>
+    <?layout keep?>
+    <spanspec spanname="banner" namest="stop" nameend="time" align="left"/>
+    <thead><row><entry spanname="banner">Sunday service</entry></row></thead>
+    <tbody>
+      <row><entry colname="stop"><emphasis>Central</emphasis> <emphasis>Station</emphasis></entry><entry colname="time">06:45</entry></row>
+      <row><entry colname="stop">Harbour</entry><entry colname="time">07:15</entry></row>
+    </tbody>
+  </tgroup>
+</informaltable>

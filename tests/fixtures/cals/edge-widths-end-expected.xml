@@ -1,0 +1,17 @@
+<informaltable xmlns="http://docbook.org/ns/docbook">
+  <tgroup cols="4">
+    <colspec colnum="1" colname="station" colwidth="6pi"/>
+    <colspec colnum="2" colname="am" colwidth="10.5pi"/>
+    <colspec colnum="3" colname="am-pad" colwidth="1.75pi"/>
+    <colspec colnum="4" colname="noon"/>
+    <spanspec spanname="station-label" namest="station" nameend="am" align="left"/>
+    <spanspec spanname="all-day" namest="am" nameend="noon" align="center"/>
+    <thead><row><entry namest="station" nameend="am" spanname="station-label">Quayside</entry></row></thead>
+    <tbody>
+      <row><entry colname="am">09:00</entry><entry colname="am-pad">12:00</entry><entry colname="noon">15:00</entry></row>
+      <row><entry colname="am">Intake</entry><entry colname="am-pad">Review</entry></row>
+      <row><entry colname="am-pad">Briefing</entry><entry colname="noon">Handover</entry></row>
+      <row><entry namest="am" nameend="noon" spanname="all-day">Duty schedule</entry></row>
+    </tbody>
+  </tgroup>
+</informaltable>

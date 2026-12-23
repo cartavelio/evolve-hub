@@ -1,0 +1,14 @@
+<informaltable>
+  <tgroup cols="6">
+    <colspec colnum="1" colname="site" colwidth="10.75pt"/>
+    <colspec colnum="2" colname="below" colwidth="1pt"/>
+    <colspec colnum="3" colname="at" colwidth="2pi"/>
+    <colspec colnum="4" colname="above" colwidth="0.5cm"/>
+    <colspec colnum="5" colname="pica"/>
+    <colspec colnum="6" colname="metric" colwidth="12mm"/>
+    <tbody>
+      <row><entry colname="site">West gate</entry><entry colname="metric">34.8 °C</entry></row>
+      <row><entry namest="site" nameend="metric">Station closed overnight</entry></row>
+    </tbody>
+  </tgroup>
+</informaltable>

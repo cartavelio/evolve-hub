@@ -2819,7 +2819,7 @@
     ][hub:same-scope($node, .)])"/>
   </xsl:function>
 
-  <!-- there was a conflict with what is now in line 2239; arbitrarily decreasing this template’s priority -->
+  <!-- The lower priority avoids a conflict with another identifier rule. -->
   <xsl:template match="text()
                        [not(hub:is-dedicated-title-content(.))]
                        [not(ancestor::*[matches(@role, $hub:no-identifier-needed)])]

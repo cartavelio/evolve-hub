@@ -9,10 +9,9 @@
   xmlns:xlink="http://www.w3.org/1999/xlink"
   xmlns:css="http://www.w3.org/1996/css"
   xmlns:hub="http://transpect.io/hub"
-  xmlns:calstable="http://docs.oasis-open.org/ns/oasis-exchange/table" 
   xmlns="http://docbook.org/ns/docbook"
   xpath-default-namespace="http://docbook.org/ns/docbook"
-  exclude-result-prefixes="functx xs saxon tr xlink hub dbk idml2xml calstable"
+  exclude-result-prefixes="functx xs saxon tr xlink hub dbk idml2xml"
   version="2.0">
  
   <!--  catch all must be first -->
@@ -29,7 +28,6 @@
   <xsl:import href="http://transpect.io/evolve-hub/table-merge/xsl/table-merge.xsl"/>
   <xsl:import href="http://transpect.io/evolve-hub/handle-phrase/xsl/handle-phrase.xsl"/>
   <xsl:import href="http://transpect.io/evolve-hub/group-environments/xsl/group-environments.xsl"/>
-  <xsl:import href="http://transpect.io/xslt-util/calstable/xsl/call-normalize.xsl"/>
   
   <xsl:include href="http://transpect.io/evolve-hub/xsl/hub-functions.xsl"/>
   <xsl:include href="http://transpect.io/xslt-util/functx/Strings/Replacing/escape-for-regex.xsl"/>
@@ -380,8 +378,7 @@
                                      and (:is first ~SPLIT table:)
                                      not(..[self::para][preceding-sibling::*[1][descendant-or-self::informaltable[1][matches(@role, $hub:split-style-regex)]]])]" mode="hub:join-tables" priority="4">
     <xsl:variable name="root" select="root()" as="document-node()"/>
-    <!-- - merge tables and normalize them. 
-         - tables shouldnt be normalized before
+    <!-- - merge tables. 
          - param join-entire-tables must be set to true or yes -->
     <xsl:variable name="rest-tables" as="element(*)*">
       <xsl:for-each-group select="if (..[self::para]) then ../following-sibling::* else following-sibling::*" group-adjacent="exists(self::informaltable | self::para[informaltable])">
@@ -428,7 +425,7 @@
             <xsl:with-param name="cols" select="xs:integer($sorted-tgroup/@cols)" tunnel="yes" as="xs:integer"/>
         </xsl:apply-templates>
         </xsl:variable>
-        <xsl:sequence select="calstable:normalize($sorted-tgroup-with-appended-colspans)"/>
+        <xsl:sequence select="$sorted-tgroup-with-appended-colspans"/>
       </xsl:copy>
     </xsl:variable>
     
@@ -479,7 +476,7 @@
                                       [not(@morerows) or @morerows='0']]" mode="hub:join-tables">
     <xsl:param name="root" as="document-node()?" select="root()" tunnel="yes"/>
     <!-- some customers wished to join entries that have a rowspan. 
-         In this case the tables have to be normalized before (http://transpect.io/xslt-util/calstable/xsl/call-normalize.xsl) and the 
+         In this case the tables have to be normalized before and the 
          @role of the entries copied (not a default in normalization).
          The joining  applies to last temp entry (morerows="0"=) only.
          In a next mode the temporary entries (with @linkend to parent) must be discarded and their content merged to parent cell (with @xml:id) -->

@@ -167,3 +167,13 @@ note, a title without a dedicated handler, and an ordinary numbered figure
 are positive controls. The original fork marks literal chapter and preface
 titles and the figure inside the note as list identifiers; only the chapter
 case is corrected by applying the upstream chapter exclusion on its own.
+
+`spanning-table-default-mode.xml` and `caller-table-default-mode.xsl` verify
+that removing unused table normalisation from `xsl/evolve-hub.xsl` leaves
+spanning CALS tables unchanged when a caller enters default mode (such as
+flattening a nested `variablelist` during `hub:ids`) or merges split tables
+under `hub:join-tables`. Both 4-column, 13-cell tables retain all 13 filled
+cells, exact `namest`/`nameend`/`morerows` spans and full 5x4 grid occupancy
+with zero empty placeholder cells, while the XML catalog blocks resolution of
+`calstable/xsl/call-normalize.xsl`, `normalize.xsl` and
+`normalize-colnames.xsl` to verify the import itself is absent.

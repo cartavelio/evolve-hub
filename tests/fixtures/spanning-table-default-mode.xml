@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hub xmlns="http://docbook.org/ns/docbook"
+  xmlns:css="http://www.w3.org/1996/css"
+  version="5.1-variant le-tex_Hub-1.2">
+  <title>Specimen chapter</title>
+  <para>OpeningPara stands before the list.</para>
+  <variablelist>
+    <varlistentry>
+      <term>OuterTermOne</term>
+      <listitem>
+        <para>OuterDefOne holds a table and a nested list.</para>
+        <informaltable xml:id="list-table">
+          <tgroup cols="4">
+            <colspec colnum="1" colname="c1" colwidth="75pt"/>
+            <colspec colnum="2" colname="c2" colwidth="75pt"/>
+            <colspec colnum="3" colname="c3" colwidth="75pt"/>
+            <colspec colnum="4" colname="c4" colwidth="75pt"/>
+            <thead>
+              <row>
+                <entry namest="c1" nameend="c2"><para>ListHeadWide</para></entry>
+                <entry colname="c3"><para>ListHeadThree</para></entry>
+                <entry colname="c4"><para>ListHeadFour</para></entry>
+              </row>
+            </thead>
+            <tbody>
+              <row>
+                <entry colname="c1" morerows="1"><para>ListTall</para></entry>
+                <entry colname="c2"><para>ListPlain</para></entry>
+                <entry namest="c3" nameend="c4" morerows="1"><para>ListBlock</para></entry>
+              </row>
+              <row>
+                <entry colname="c2"><para>ListMiddle</para></entry>
+              </row>
+              <row>
+                <entry colname="c1"><para>ListLeft</para></entry>
+                <entry colname="c2" morerows="1"><para>ListDeep</para></entry>
+                <entry colname="c3"><para>ListThird</para></entry>
+                <entry colname="c4"><para>ListFourth</para></entry>
+              </row>
+              <row>
+                <entry colname="c1"><para>ListLast</para></entry>
+                <entry namest="c3" nameend="c4"><para>ListWide</para></entry>
+              </row>
+            </tbody>
+          </tgroup>
+        </informaltable>
+        <variablelist>
+          <varlistentry>
+            <term>InnerTermOne</term>
+            <listitem>
+              <para>InnerDefOne is nested.</para>
+            </listitem>
+          </varlistentry>
+          <varlistentry>
+            <term>InnerTermTwo</term>
+            <listitem>
+              <para>InnerDefTwo is nested.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term>OuterTermTwo</term>
+      <listitem>
+        <para>OuterDefTwo closes the list.</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+  <para>MiddlePara stands between list and normal table.</para>
+  <informaltable xml:id="body-table">
+    <tgroup cols="4">
+      <colspec colnum="1" colname="c1" colwidth="75pt"/>
+      <colspec colnum="2" colname="c2" colwidth="75pt"/>
+      <colspec colnum="3" colname="c3" colwidth="75pt"/>
+      <colspec colnum="4" colname="c4" colwidth="75pt"/>
+      <thead>
+        <row>
+          <entry namest="c1" nameend="c2"><para>BodyHeadWide</para></entry>
+          <entry colname="c3"><para>BodyHeadThree</para></entry>
+          <entry colname="c4"><para>BodyHeadFour</para></entry>
+        </row>
+      </thead>
+      <tbody>
+        <row>
+          <entry colname="c1" morerows="1"><para>BodyTall</para></entry>
+          <entry colname="c2"><para>BodyPlain</para></entry>
+          <entry namest="c3" nameend="c4" morerows="1"><para>BodyBlock</para></entry>
+        </row>
+        <row>
+          <entry colname="c2"><para>BodyMiddle</para></entry>
+        </row>
+        <row>
+          <entry colname="c1"><para>BodyLeft</para></entry>
+          <entry colname="c2" morerows="1"><para>BodyDeep</para></entry>
+          <entry colname="c3"><para>BodyThird</para></entry>
+          <entry colname="c4"><para>BodyFourth</para></entry>
+        </row>
+        <row>
+          <entry colname="c1"><para>BodyLast</para></entry>
+          <entry namest="c3" nameend="c4"><para>BodyWide</para></entry>
+        </row>
+      </tbody>
+    </tgroup>
+  </informaltable>
+  <para>ClosingPara ends the chapter.</para>
+</hub>

@@ -74,13 +74,23 @@ class CompositionTest {
         initialMode: String? = "{http://transpect.io/hub}tabs-to-indent",
         inputPath: Path = fixtures.resolve(input),
         parameters: List<String> = emptyList(),
+        excludeTableNormalization: Boolean = false,
     ): Pair<Int, Path> {
         val catalog = results.resolve("$name-catalog.xml")
+        val blockedNormalization =
+            if (excludeTableNormalization) {
+                val missing = results.resolve("absent-calstable-normalization").toUri()
+                listOf("call-normalize.xsl", "normalize.xsl", "normalize-colnames.xsl").joinToString("\n") { file ->
+                    """  <uri name="http://transpect.io/xslt-util/calstable/xsl/$file" uri="$missing/$file"/>"""
+                } + "\n"
+            } else {
+                ""
+            }
         Files.writeString(
             catalog,
             """
             <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
-              <rewriteURI uriStartString="http://transpect.io/evolve-hub/" rewritePrefix="${source.toUri()}/"/>
+            $blockedNormalization  <rewriteURI uriStartString="http://transpect.io/evolve-hub/" rewritePrefix="${source.toUri()}/"/>
               <rewriteURI uriStartString="http://transpect.io/xslt-util/" rewritePrefix="${dependencies().toUri()}/"/>
             </catalog>
             """.trimIndent(),
@@ -613,5 +623,217 @@ class CompositionTest {
         val decoyEntry = docbookGroup.getElementsByTagNameNS(foreign, "entry").item(0) as Element
         assertEquals("c2", decoyEntry.getAttribute("colname"))
         assertEquals("Foreign content", decoyEntry.textContent)
+    }
+
+    private fun assertFourColumnThirteenCellTable(
+        table: Element,
+        prefix: String,
+        label: String,
+    ) {
+        val docbook = "http://docbook.org/ns/docbook"
+        val xml = "http://www.w3.org/XML/1998/namespace"
+        val group = table.getElementsByTagNameNS(docbook, "tgroup").item(0) as Element
+        assertEquals("4", group.getAttribute("cols"), "$label cols")
+        val colspecs = group.getElementsByTagNameNS(docbook, "colspec")
+        assertEquals(4, colspecs.length, "$label colspec count")
+        val colIndex =
+            (0 until colspecs.length).associate { idx ->
+                val spec = colspecs.item(idx) as Element
+                spec.getAttribute("colname") to idx
+            }
+
+        val entries = group.getElementsByTagNameNS(docbook, "entry")
+        val entryList = (0 until entries.length).map { entries.item(it) as Element }
+        assertEquals(13, entryList.size, "$label entry count")
+        assertTrue(entryList.none { it.textContent.trim().isEmpty() }, "$label must not add empty placeholder cells")
+        assertTrue(entryList.none { it.hasAttribute("linkend") }, "$label must not emit normalization linkend")
+        assertTrue(
+            entryList.none { it.getAttributeNS(xml, "id").startsWith("calstable_") },
+            "$label must not emit generated normalization xml:id",
+        )
+        val expectedTexts =
+            listOf(
+                "HeadWide",
+                "HeadThree",
+                "HeadFour",
+                "Tall",
+                "Plain",
+                "Block",
+                "Middle",
+                "Left",
+                "Deep",
+                "Third",
+                "Fourth",
+                "Last",
+                "Wide",
+            ).map { "$prefix$it" }
+        assertEquals(expectedTexts, entryList.map { it.textContent.trim() }, "$label cell texts")
+
+        val rows = group.getElementsByTagNameNS(docbook, "row")
+        assertEquals(5, rows.length, "$label row count")
+        val grid = Array(5) { arrayOfNulls<String>(4) }
+        for (r in 0 until rows.length) {
+            val rowEntries = (rows.item(r) as Element).getElementsByTagNameNS(docbook, "entry")
+            var cursor = 0
+            for (i in 0 until rowEntries.length) {
+                val entry = rowEntries.item(i) as Element
+                while (cursor < 4 && grid[r][cursor] != null) cursor++
+                val startCol =
+                    when {
+                        entry.hasAttribute("namest") -> colIndex.getValue(entry.getAttribute("namest"))
+                        entry.hasAttribute("colname") -> colIndex.getValue(entry.getAttribute("colname"))
+                        else -> cursor
+                    }
+                val endCol =
+                    if (entry.hasAttribute("nameend")) {
+                        colIndex.getValue(entry.getAttribute("nameend"))
+                    } else {
+                        startCol
+                    }
+                val moreRows = entry.getAttribute("morerows").toIntOrNull() ?: 0
+                assertTrue(endCol < 4 && r + moreRows < 5, "$label cell ${entry.textContent} exceeds 5x4 grid")
+                for (rr in r..(r + moreRows)) {
+                    for (cc in startCol..endCol) {
+                        assertEquals(null, grid[rr][cc], "$label overlap at ($rr, $cc)")
+                        grid[rr][cc] = entry.textContent.trim()
+                    }
+                }
+                cursor = endCol + 1
+            }
+        }
+        for (r in 0 until 5) {
+            for (c in 0 until 4) {
+                assertTrue(grid[r][c] != null, "$label unfilled grid slot ($r, $c)")
+            }
+        }
+        assertEquals("${prefix}HeadWide", grid[0][0])
+        assertEquals("${prefix}HeadWide", grid[0][1])
+        assertEquals("${prefix}HeadThree", grid[0][2])
+        assertEquals("${prefix}HeadFour", grid[0][3])
+        assertEquals("${prefix}Tall", grid[2][0])
+        assertEquals("${prefix}Middle", grid[2][1])
+        assertEquals("${prefix}Block", grid[2][2])
+        assertEquals("${prefix}Block", grid[2][3])
+        assertEquals("${prefix}Last", grid[4][0])
+        assertEquals("${prefix}Deep", grid[4][1])
+        assertEquals("${prefix}Wide", grid[4][2])
+        assertEquals("${prefix}Wide", grid[4][3])
+    }
+
+    @Test
+    fun spanningTableWithoutNormalization() {
+        val docbook = "http://docbook.org/ns/docbook"
+        val runs =
+            listOf(
+                Triple("spanning-table-hub-ids", fixtures.resolve("caller-table-default-mode.xsl"), "{http://transpect.io/hub}ids"),
+                Triple("spanning-table-default-mode", source.resolve("xsl/evolve-hub.xsl"), null),
+            )
+        for ((name, stylesheet, mode) in runs) {
+            val (exit, output) =
+                run(
+                    name,
+                    stylesheet,
+                    input = "spanning-table-default-mode.xml",
+                    initialMode = mode,
+                    parameters = listOf("debug=no"),
+                    excludeTableNormalization = true,
+                )
+            val log = Files.readString(results.resolve("$name.log"))
+            assertEquals(0, exit, log)
+            assertEquals("", log, "$name must compile and run without diagnostics or normalization imports")
+            val document =
+                DocumentBuilderFactory
+                    .newInstance()
+                    .also { it.isNamespaceAware = true }
+                    .newDocumentBuilder()
+                    .parse(output.toFile())
+            val tables = elements(document).filter { it.localName == "informaltable" }
+            assertEquals(2, tables.size, name)
+            assertFourColumnThirteenCellTable(tables[0], "List", "$name/list-table")
+            assertFourColumnThirteenCellTable(tables[1], "Body", "$name/body-table")
+
+            val fullText = document.documentElement.textContent
+            for (marker in listOf(
+                "OpeningPara stands before the list.",
+                "OuterTermOne",
+                "InnerTermOne",
+                "InnerTermTwo",
+                "OuterTermTwo",
+                "MiddlePara stands between list and normal table.",
+                "ClosingPara ends the chapter.",
+            )) {
+                assertTrue(fullText.contains(marker), "$name missing $marker")
+            }
+            val terms = elements(document).filter { it.localName == "term" }.map { it.textContent.trim() }
+            assertEquals(listOf("OuterTermOne", "InnerTermOne", "InnerTermTwo", "OuterTermTwo"), terms, "$name terms")
+            assertEquals("listitem", (tables[0].parentNode as Element).localName, "$name list-table parent")
+            assertEquals("hub", (tables[1].parentNode as Element).localName, "$name body-table parent")
+            val outerVars = elements(document).filter { it.localName == "variablelist" }
+            val expectedLists = if (mode == null) 2 else 1
+            assertEquals(expectedLists, outerVars.size, "$name variablelist count")
+            val captionCheck = elements(document).filter { it.namespaceURI == docbook && it.localName == "entry" }
+            assertEquals(26, captionCheck.size, "$name total entry count")
+        }
+    }
+
+    @Test
+    fun joinEntireTablesWithoutNormalization() {
+        val input = results.resolve("join-entire-tables-input.xml")
+        Files.writeString(
+            input,
+            """
+            <hub xmlns="http://docbook.org/ns/docbook" version="5.1-variant le-tex_Hub-1.2">
+              <informaltable role="tbl_-_SPLIT">
+                <tgroup cols="3">
+                  <colspec colnum="1" colname="c1" colwidth="60pt"/>
+                  <colspec colnum="2" colname="c2" colwidth="60pt"/>
+                  <colspec colnum="3" colname="c3" colwidth="60pt"/>
+                  <tbody>
+                    <row>
+                      <entry namest="c1" nameend="c2"><para>SpanHead</para></entry>
+                      <entry colname="c3"><para>TopRight</para></entry>
+                    </row>
+                  </tbody>
+                </tgroup>
+              </informaltable>
+              <informaltable role="tbl">
+                <tgroup cols="3">
+                  <colspec colnum="1" colname="c1" colwidth="60pt"/>
+                  <colspec colnum="2" colname="c2" colwidth="60pt"/>
+                  <colspec colnum="3" colname="c3" colwidth="60pt"/>
+                  <tbody>
+                    <row>
+                      <entry colname="c1"><para>BottomLeft</para></entry>
+                      <entry colname="c2"><para>BottomMid</para></entry>
+                      <entry colname="c3"><para>BottomRight</para></entry>
+                    </row>
+                  </tbody>
+                </tgroup>
+              </informaltable>
+            </hub>
+            """.trimIndent(),
+        )
+        val (exit, output) =
+            run(
+                "join-entire-tables",
+                source.resolve("xsl/evolve-hub.xsl"),
+                initialMode = "{http://transpect.io/hub}join-tables",
+                inputPath = input,
+                parameters = listOf("debug=no", "join-entire-tables=yes"),
+                excludeTableNormalization = true,
+            )
+        val log = Files.readString(results.resolve("join-entire-tables.log"))
+        assertEquals(0, exit, log)
+        val document =
+            DocumentBuilderFactory
+                .newInstance()
+                .also { it.isNamespaceAware = true }
+                .newDocumentBuilder()
+                .parse(output.toFile())
+        val tables = elements(document).filter { it.localName == "informaltable" }
+        assertEquals(1, tables.size, "Split tables must merge into one informaltable")
+        val entries = elements(document).filter { it.localName == "entry" }
+        assertEquals(listOf("SpanHead", "TopRight", "BottomLeft", "BottomMid", "BottomRight"), entries.map { it.textContent.trim() })
+        assertTrue(entries.none { it.hasAttribute("linkend") }, "Merged table must not add normalization placeholders")
     }
 }
